@@ -13,19 +13,25 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        // Create admin
+      
         User::create([
             'name'     => 'Admin',
             'email'    => 'admin@venuebook.com',
-            'password' => bcrypt('password12345'),
+            'password' => Hash::make('password12345'),
             'role'     => 'admin',
         ]);
 
-        // Create sample client accounts
+        
         $clients = [
-            ['name' => 'Juan dela Cruz',  'email' => 'juan@example.com'],
-            ['name' => 'Maria Santos',    'email' => 'maria@example.com'],
-            ['name' => 'Pedro Reyes',     'email' => 'pedro@example.com'],
+            ['name' => 'Althea Faye Dumalaoron',  'email' => 'theafaye@email.com'],
+            ['name' => 'Khloe Vanderwood',    'email' => 'nikhole@email.com'],
+            ['name' => 'Thea Rebucas',     'email' => 'rebb@email.com'],
+            ['name' => 'Divine SongWei',     'email' => 'weilong@email.com'],
+            ['name' => 'Barbie Que',     'email' => 'bbq@email.com'],
+            ['name' => 'Faye Cemine',     'email' => 'cemine@email.com'],
+            ['name' => 'Jane Doe',     'email' => 'test1@email.com'],
+            ['name' => 'John Juan',     'email' => 'juantest2@email.com'],
+            ['name' => 'Micha Shclemming',     'email' => 'micaah@email.com'],
         ];
 
         foreach ($clients as $client) {
@@ -37,34 +43,34 @@ class AdminSeeder extends Seeder
             ]);
         }
 
-        // Create 10 rooms using factory
-        Room::factory(10)->create();
+      
+        Room::factory(20)->create();
 
-        // Create 15 reservations manually
-        // (bypasses Observer so no emails fire during seeding)
+        
         $clientIds = User::where('role', 'client')->pluck('id');
         $rooms     = Room::all();
+        $statuses  = ['confirmed', 'confirmed', 'confirmed', 'cancelled'];
 
-        $statuses = ['confirmed', 'confirmed', 'confirmed', 'cancelled'];
+        \Illuminate\Database\Eloquent\Model::withoutEvents(function () use ($clientIds, $rooms, $statuses) {
+            for ($i = 0; $i < 15; $i++) {
+                $room     = $rooms->random();
+                $checkIn  = now()->subDays(rand(1, 60))->addDays(rand(0, 30));
+                $nights   = rand(1, 7);
+                $checkOut = $checkIn->copy()->addDays($nights);
+                $status   = $statuses[array_rand($statuses)];
 
-        for ($i = 0; $i < 15; $i++) {
-            $room     = $rooms->random();
-            $checkIn  = now()->subDays(rand(1, 60))->addDays(rand(0, 30));
-            $nights   = rand(1, 7);
-            $checkOut = $checkIn->copy()->addDays($nights);
-            $status   = $statuses[array_rand($statuses)];
-
-            Reservation::create([
-                'user_id'          => $clientIds->random(),
-                'room_id'          => $room->id,
-                'check_in'         => $checkIn->toDateString(),
-                'check_out'        => $checkOut->toDateString(),
-                'nights'           => $nights,
-                'total_amount'     => $nights * $room->price_per_night,
-                'status'           => $status,
-                'special_requests' => rand(0, 1) ? fake()->sentence() : null,
-                'booking_ref'      => 'VB-' . strtoupper(Str::random(8)),
-            ]);
-        }
+                Reservation::create([
+                    'user_id'          => $clientIds->random(),
+                    'room_id'          => $room->id,
+                    'check_in'         => $checkIn->toDateString(),
+                    'check_out'        => $checkOut->toDateString(),
+                    'nights'           => $nights,
+                    'total_amount'     => $nights * $room->price_per_night,
+                    'status'           => $status,
+                    'special_requests' => rand(0, 1) ? fake()->sentence() : null,
+                    'booking_ref'      => 'VB-' . strtoupper(Str::random(8)),
+                ]);
+            }
+        });
     }
 }

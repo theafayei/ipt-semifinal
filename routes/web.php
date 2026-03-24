@@ -18,13 +18,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // ── Admin routes ──────────────────────────────────────────────────────────
+ //admin
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
 
-        // Rooms
+      
         Route::resource('rooms', RoomController::class);
 
-        // Reservations
+        
         Route::get('reservations', [ReservationController::class, 'adminIndex'])
              ->name('reservations.index');
         Route::get('reservations/create', [ReservationController::class, 'adminCreate'])
@@ -40,12 +40,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('reports', [PdfController::class, 'reportIndex'])->name('reports');
         Route::get('reports/pdf', [PdfController::class, 'monthlySummary'])->name('reports.pdf');
 
-        // PDF stream (open in browser)
+        // PDF open browser
         Route::get('reservations/{reservation}/pdf', [PdfController::class, 'bookingSlipStream'])
              ->name('reservations.pdfStream');
     });
 
-    // ── Client routes ─────────────────────────────────────────────────────────
+    //client 
     Route::get('rooms', [RoomController::class, 'clientIndex'])->name('rooms.browse');
     Route::get('reserve/{room}', [ReservationController::class, 'create'])
          ->name('reservations.create');

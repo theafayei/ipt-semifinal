@@ -8,9 +8,9 @@ use Spatie\LaravelPdf\Facades\Pdf;
 
 class PdfController extends Controller
 {
-    // ── Admin ─────────────────────────────────────────────────────────────────
+    // adnmin
 
-    // Admin: show report filter page + table
+    
     public function reportIndex(Request $request)
     {
         $selectedMonth = $request->input('month');
@@ -35,7 +35,7 @@ class PdfController extends Controller
         ));
     }
 
-    // Admin: download monthly summary PDF
+    
     public function monthlySummary(Request $request)
     {
         $request->validate([
@@ -59,7 +59,7 @@ class PdfController extends Controller
                   ->download();
     }
 
-    // Admin: view booking slip in browser (stream)
+   
     public function bookingSlipStream(Reservation $reservation)
     {
         $reservation->load('room', 'user');
@@ -69,9 +69,9 @@ class PdfController extends Controller
                   ->inline();
     }
 
-    // ── Client ────────────────────────────────────────────────────────────────
+    // client
 
-    // Client: download their own booking slip
+    
     public function bookingSlip(Reservation $reservation)
     {
         abort_if($reservation->user_id !== auth()->id(), 403);
